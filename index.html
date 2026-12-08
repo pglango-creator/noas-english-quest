@@ -92,6 +92,7 @@ footer{text-align:center;color:#817697;font-size:12px;padding:20px}
 <section id="report" class="card hidden"></section>
 <footer>Hecho para aprender jugando 💜 · Noa's English Quest</footer>
 </main>
+<script src="./tts-bridge.bundle.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){console.warn('Dato guardado inválido:',key,e);return[]}}
@@ -198,10 +199,17 @@ function optionsFor(correct,all){let count=difficulty==='easy'?2:(difficulty==='
 function partyChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;[659.25,783.99,987.77,1318.51].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now+i*.105);gain.gain.exponentialRampToValueAtTime(.11,now+i*.105+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.105+.28);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.105);osc.stop(now+i*.105+.3)});setTimeout(()=>ctx.close(),1100)}catch(e){}}
 function celebrate(){let layer=document.getElementById('fxLayer');if(!layer){layer=document.createElement('div');layer.id='fxLayer';layer.className='fx-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}layer.innerHTML='';const bits=['⭐','✨','🎉','💜','🌈','🦊','💖','🎊','🌟','🦄','🎈','💫'];for(let i=0;i<42;i++){let p=document.createElement('span');p.className='fx-piece';p.textContent=bits[Math.floor(Math.random()*bits.length)];p.style.left=(Math.random()*100)+'%';p.style.setProperty('--drift',(Math.random()*180-90)+'px');p.style.setProperty('--spin',(Math.random()*900-450)+'deg');p.style.animationDelay=(Math.random()*.65)+'s';layer.appendChild(p)}const balloons=['🎈','🎈','🎈','💜','💖'];balloons.forEach((v,i)=>{let p=document.createElement('span');p.className='fx-balloon';p.textContent=v;p.style.left=(8+i*20+Math.random()*7)+'%';p.style.animationDelay=(Math.random()*.55)+'s';layer.appendChild(p)});['🎉','🌟','💖','✨','🎊','⭐'].forEach((v,i)=>{let p=document.createElement('span');p.className='fx-burst';p.textContent=v;p.style.left=(12+i*15)+'%';p.style.top=(35+Math.random()*32)+'%';p.style.animationDelay=(Math.random()*.2)+'s';layer.appendChild(p)});let rainbow=document.createElement('div');rainbow.className='fx-rainbow';rainbow.textContent='🌈';layer.appendChild(rainbow);let banner=document.createElement('div');banner.className='fx-banner';banner.textContent=['¡BRAVÍSIMA, NOA! 🎉','¡LO HAS CONSEGUIDO! ⭐','¡ERES UNA CAMPEONA! 💖'][Math.floor(Math.random()*3)];layer.appendChild(banner);partyChime();setTimeout(()=>{if(layer&&layer.parentNode)layer.innerHTML=''},4700)}
 let noaSpeechUtterance=null;
-function speak(word){
+async function speak(word){
  const phrase=String(word||'').trim();if(!phrase)return;
- if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance==='undefined'){alert('Android no tiene disponible la lectura de voz.');return}
  try{
+  const cap=window.Capacitor;
+  if(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform()&&window.NoaTTS){
+   await window.NoaTTS.speak(phrase);
+   return;
+  }
+  if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance==='undefined'){
+   alert('Este navegador no tiene lectura de voz disponible.');return;
+  }
   const synth=window.speechSynthesis;synth.cancel();
   noaSpeechUtterance=new SpeechSynthesisUtterance(phrase);
   noaSpeechUtterance.lang='en-GB';noaSpeechUtterance.rate=.78;noaSpeechUtterance.pitch=1;
@@ -211,7 +219,10 @@ function speak(word){
   noaSpeechUtterance.onerror=e=>console.error('Error de pronunciación:',e.error);
   synth.speak(noaSpeechUtterance);
   if(synth.paused)synth.resume();
- }catch(e){console.error('No se pudo iniciar la voz:',e);alert('No se ha podido iniciar la voz. Comprueba el motor de texto a voz de Android.')}
+ }catch(e){
+  console.error('Error de voz:',e);
+  alert('No se ha podido reproducir la voz. Comprueba que Android tenga instalado un motor de texto a voz y una voz inglesa.');
+ }
 }
 function render(){let m=missions[mi],s=$('stage');progress();saveGameState();
 if(m.kind==='quiz'||m.kind==='colour'||m.kind==='final'){let it=m.items[q];let opts=optionsFor(it[1],m.kind==='colour'?['red','blue','yellow','green','orange','purple']:m.items.map(x=>x[1]));
