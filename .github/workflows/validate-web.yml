@@ -50,6 +50,7 @@ jobs:
             const browser = await chromium.launch({headless:true});
             const page = await browser.newPage();
             const errors = [];
+            await page.addInitScript(() => window.addEventListener('error', e => console.log('WINDOW_ERROR', e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack)));
             page.on('pageerror', e => { errors.push(e.stack || e.message); console.log('PAGEERROR', e.message, e.stack); });
             page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text(), JSON.stringify(m.location())); });
             await page.goto('http://127.0.0.1:8000/', {waitUntil:'networkidle'});
