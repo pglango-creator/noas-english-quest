@@ -31,7 +31,7 @@ $("home").classList.add("hidden");$("report").classList.add("hidden");$("game").
 loadMission(true);
 }catch(e){start();}
 };
-\nfunction drawCats(){
+function drawCats(){
 const el=$("levelMap");if(!el)return;
 el.innerHTML=cats.map(c=>{
 const list=curated[c.id].map(id=>missions.find(m=>m.id===id)).filter(Boolean);
