@@ -1,31 +1,86 @@
-// Recorridos ampliados: dos misiones distintas por dificultad y mundo.
-// Vocabulario y estructuras basados en el material de Kids Can! Level 1 compartido.
+// Noa's English Quest — recorrido definitivo de repaso.
+// Contenido limitado a Kids Can! Level 1, Units 1–2.
+// Solo se incluyen palabras y estructuras cotejadas con el material compartido.
 (function(){
 const sets=[
-{g:0,n:"Hello & Me",e:"👋",levels:{
-easy:[["Hello time","quiz",[['👋','hello','Say hello!'],['🙂','hi','Another way to say hello.'],['😊','goodbye','Say goodbye!'],['🌟','My name is Noa','Complete: My name is Noa.']]],["How are you?","quiz",[['🙂','I am fine','How are you?'],['👋','Hello','Greet someone.'],['😊','Goodbye','You are leaving.'],['💬','How are you?','Ask someone how they are.']]]],
-normal:[["Build your introduction","phrase",[{prompt:"Di: Me llamo Noa.",answer:"My name is Noa."},{prompt:"Di: ¿Cómo estás?",answer:"How are you?"},{prompt:"Di: Estoy bien.",answer:"I am fine."},{prompt:"Di: Hola.",answer:"Hello."}]],["Choose the right reply","quiz",[['🙂','I am fine','How are you?'],['👋','Goodbye','You are leaving.'],['😊','Hello','You meet someone.'],['💬','How are you?','Ask about someone.']]]],
-hard:[["Write the greetings","spell",[['👋','hello'],['🙂','goodbye'],['😊','hi'],['💬','fine']]],["Write the introduction","phrase",[{prompt:"Escribe: Me llamo Noa.",answer:"My name is Noa."},{prompt:"Escribe: Estoy bien.",answer:"I am fine."},{prompt:"Escribe: ¿Cómo estás?",answer:"How are you?"},{prompt:"Escribe: Adiós.",answer:"Goodbye."}]]]}},
-{g:1,n:"Numbers",e:"🔢",levels:{
-easy:[["Count 1 to 5","quiz",[['1️⃣','one','Number 1'],['2️⃣','two','Number 2'],['3️⃣','three','Number 3'],['4️⃣','four','Number 4'],['5️⃣','five','Number 5']]],["Count 6 to 10","quiz",[['6️⃣','six','Number 6'],['7️⃣','seven','Number 7'],['8️⃣','eight','Number 8'],['9️⃣','nine','Number 9'],['🔟','ten','Number 10']]]],
-normal:[["Numbers in order","spell",[['1️⃣','one'],['3️⃣','three'],['5️⃣','five'],['7️⃣','seven'],['9️⃣','nine']]],["More numbers","spell",[['2️⃣','two'],['4️⃣','four'],['6️⃣','six'],['8️⃣','eight'],['🔟','ten']]]],
-hard:[["Write numbers 1–5","spell",[['1️⃣','one'],['2️⃣','two'],['3️⃣','three'],['4️⃣','four'],['5️⃣','five']]],["Write numbers 6–10","spell",[['6️⃣','six'],['7️⃣','seven'],['8️⃣','eight'],['9️⃣','nine'],['🔟','ten']]]]}},
-{g:2,n:"Colours",e:"🎨",levels:{
-easy:[["Meet the colours","quiz",[['🔴','red','What colour?'],['🔵','blue','What colour?'],['🟡','yellow','What colour?'],['🟢','green','What colour?']]],["More colours","quiz",[['🟠','orange','What colour?'],['🟣','purple','What colour?'],['🔴','red','What colour?'],['🔵','blue','What colour?']]]],
-normal:[["Colour spelling","spell",[['🔴','red'],['🔵','blue'],['🟡','yellow'],['🟢','green']]],["Mix the colours","quiz",[['🟠','orange','Red + yellow make…'],['🟢','green','Blue + yellow make…'],['🟣','purple','Red + blue make…']]]],
-hard:[["Write the colours","spell",[['🟠','orange'],['🟣','purple'],['🟡','yellow'],['🟢','green']]],["Remember the mixtures","spell",[['🟠','orange'],['🟢','green'],['🟣','purple']]]]}},
-{g:3,n:"Classroom",e:"🏫",levels:{
-easy:[["My classroom things","quiz",[['🖊️','pen','What is it?'],['🧽','rubber','What is it?'],['✏️','pencil','What is it?'],['📏','ruler','What is it?']]],["More classroom things","quiz",[['🖍️','crayon','What is it?'],['💻','computer','What is it?'],['✂️','sharpener','What is it?'],['🖍️','pencil case','What is it?']]]],
-normal:[["Classroom spelling","spell",[['🖊️','pen'],['🧽','rubber'],['✏️','pencil'],['📏','ruler'],['🖍️','crayon']]],["Where is it?","phrase",[{prompt:"Responde: Está aquí.",answer:"It's here."},{prompt:"Pregunta: ¿Dónde está mi bolígrafo?",answer:"Where's my pen?"},{prompt:"Di: El sacapuntas está en la papelera.",answer:"The sharpener is in the bin."},{prompt:"Pide un lápiz.",answer:"Can I have a pencil, please?"}]]],
-hard:[["Write classroom objects","spell",[['💻','computer'],['✂️','sharpener'],['🖍️','pencil case'],['🪑','desk'],['🚪','cupboard']]],["Furniture and communication","spell",[['📚','shelf'],['🗑️','bin'],['🪑','desk'],['🖊️','pen'],['📏','ruler']]]]}},
-{g:4,n:"My Family",e:"👨‍👩‍👧‍👦",levels:{
-easy:[["My family","quiz",[['👩','mum','Who is it?'],['👨','dad','Who is it?'],['👦','brother','Who is it?'],['👧','sister','Who is it?']]],["My relatives","quiz",[['👵','grandma','Who is it?'],['👴','grandpa','Who is it?'],['👩','aunt','Who is it?'],['👨','uncle','Who is it?']]]],
-normal:[["Describe people","quiz",[['📏','tall','Not short'],['🤏','short','Not tall'],['👶','young','Not old'],['👴','old','Not young']]],["Feelings","quiz",[['😊','happy','How does the person feel?'],['😢','sad','How does the person feel?'],['🤩','excited','How does the person feel?'],['😟','worried','How does the person feel?']]]],
-hard:[["Write family words","spell",[['👵','grandma'],['👴','grandpa'],['👩','aunt'],['👨','uncle'],['👧','sister']]],["Write descriptions","spell",[['📏','tall'],['🤏','short'],['👶','young'],['👴','old'],['😊','happy']]]]}},
-{g:5,n:"Story & Exam",e:"🏆",levels:{
-easy:[["Birthday words","quiz",[['🎂','birthday cake','At a birthday party…'],['💌','birthday cards','What can you receive?'],['🎁','presents','What do you open?'],['🎵','play musical statues','Name a party game.']]],["Sounds and story words","quiz",[['🔴','red','The /r/ sound'],['📏','ruler','The /r/ sound'],['🧽','rubber','The /r/ sound'],['🚀','rocket','The /r/ sound']]]],
-normal:[["Party games","spell",[['🎂','birthday cake'],['💌','birthday cards'],['🎁','presents'],['🎵','pass the parcel']]],["Story and classroom review","quiz",[['📏','ruler',"What's missing? Where's my…?"],['🧽','rubber','Classroom object'],['🚀','rocket','Word with the /r/ sound'],['🔴','red','Word with the /r/ sound']]]],
-hard:[["Write birthday vocabulary","spell",[['🎂','birthday cake'],['💌','birthday cards'],['🎁','presents'],['🎵','pass the parcel']]],["Mixed exam challenge","spell",[['📏','ruler'],['🧽','rubber'],['👵','grandma'],['👨','uncle'],['😢','sad']]]]}}
+{g:0,n:"Hello & Introductions",e:"👋",d:"Saludos y presentación",levels:{
+easy:[
+["Hello and goodbye","quiz",[['👋','Hello','Saluda.'],['🙂','Hi','Otra forma de saludar.'],['👋','Goodbye','Despídete.']]],
+["Meet someone","quiz",[['💬','Nice to meet you','Conoces a alguien.'],['🙂','Hello','Saluda.'],['👋','Goodbye','Te despides.']]]
+],
+normal:[
+["Choose the greeting","quiz",[['👋','Hello','Saluda al llegar.'],['🙂','Goodbye','Despídete.'],['💬','Nice to meet you','Responde al conocer a alguien.']]],
+["Complete your introduction","phrase",[{prompt:"Di: Me llamo… (usa tu nombre).",answer:"My name is Noa."},{prompt:"Di: Encantada de conocerte.",answer:"Nice to meet you."}]]
+],
+hard:[
+["Write the greetings","spell",[['👋','Hello'],['🙂','Goodbye'],['💬','Nice to meet you']]],
+["Write your introduction","phrase",[{prompt:"Escribe: Me llamo Noa.",answer:"My name is Noa."},{prompt:"Escribe: Encantada de conocerte.",answer:"Nice to meet you."}]]
+]}},
+{g:1,n:"Classroom Objects",e:"✏️",d:"Objetos del aula",levels:{
+easy:[
+["Find the classroom objects","quiz",[['🖊️','pen','What is it?'],['🧽','rubber','What is it?'],['🖍️','pencil case','What is it?'],['✏️','pencil','What is it?']]],
+["More classroom objects","quiz",[['💻','computer','What is it?'],['🖍️','crayon','What is it?'],['📏','ruler','What is it?'],['✂️','sharpener','What is it?']]]
+],
+normal:[
+["Classroom spelling","spell",[['🖊️','pen'],['🧽','rubber'],['🖍️','pencil case'],['✏️','pencil'],['💻','computer'],['🖍️','crayon'],['📏','ruler'],['✂️','sharpener']]],
+["Choose the object","quiz",[['🖊️','pen','Objeto para escribir.'],['🧽','rubber','Objeto para borrar.'],['📏','ruler','Objeto para medir.'],['✂️','sharpener','Objeto para sacar punta.']]]
+],
+hard:[
+["Write the classroom words","spell",[['🖊️','pen'],['🧽','rubber'],['🖍️','pencil case'],['✏️','pencil'],['💻','computer'],['🖍️','crayon'],['📏','ruler'],['✂️','sharpener']]],
+["Mixed classroom spelling","spell",[['📏','ruler'],['🖍️','crayon'],['💻','computer'],['✂️','sharpener'],['🧽','rubber']]]
+]}},
+{g:2,n:"In the Classroom",e:"🏫",d:"Muebles, lugares y dónde están las cosas",levels:{
+easy:[
+["Classroom furniture","quiz",[['🪑','desk','What is it?'],['🚪','cupboard','What is it?'],['📚','shelf','What is it?'],['🗑️','bin','What is it?']]],
+["Where is the object?","quiz",[['🗑️','in the bin','The sharpener is…'],['📍',"It's here.","Where's my pen? —"],['🪑','desk','Classroom furniture.']]]
+],
+normal:[
+["Write the furniture words","spell",[['🪑','desk'],['🚪','cupboard'],['📚','shelf'],['🗑️','bin']]],
+["Classroom questions","phrase",[{prompt:"Pregunta: ¿Dónde está mi bolígrafo?",answer:"Where's my pen?"},{prompt:"Responde: Está aquí.",answer:"It's here."},{prompt:"Pregunta: ¿Dónde está el sacapuntas?",answer:"Where's the sharpener?"},{prompt:"Responde: El sacapuntas está en la papelera.",answer:"The sharpener is in the bin."}]]
+],
+hard:[
+["Spell the classroom furniture","spell",[['🪑','desk'],['🚪','cupboard'],['📚','shelf'],['🗑️','bin']]],
+["Write the classroom sentences","phrase",[{prompt:"Escribe: ¿Dónde está mi bolígrafo?",answer:"Where's my pen?"},{prompt:"Escribe: Está aquí.",answer:"It's here."},{prompt:"Escribe: El sacapuntas está en la papelera.",answer:"The sharpener is in the bin."}]]
+]}},
+{g:3,n:"Colours",e:"🎨",d:"Colores primarios y mezclas",levels:{
+easy:[
+["Primary colours","quiz",[['🔴','red','What colour?'],['🟡','yellow','What colour?'],['🔵','blue','What colour?']]],
+["Secondary colours","quiz",[['🟠','orange','Red + yellow make…'],['🟢','green','Blue + yellow make…'],['🟣','purple','Red + blue make…']]]
+],
+normal:[
+["Write the colours","spell",[['🔴','red'],['🟡','yellow'],['🔵','blue'],['🟠','orange'],['🟢','green'],['🟣','purple']]],
+["Remember the colour mixtures","quiz",[['🟠','orange','Red + yellow make…'],['🟢','green','Blue + yellow make…'],['🟣','purple','Red + blue make…']]]
+],
+hard:[
+["Spell all six colours","spell",[['🔴','red'],['🟡','yellow'],['🔵','blue'],['🟠','orange'],['🟢','green'],['🟣','purple']]],
+["Write the colour results","phrase",[{prompt:"Escribe el resultado: red + yellow.",answer:"orange"},{prompt:"Escribe el resultado: blue + yellow.",answer:"green"},{prompt:"Escribe el resultado: red + blue.",answer:"purple"}]]
+]}},
+{g:4,n:"My Family",e:"👨‍👩‍👧‍👦",d:"Familia, descripciones y emociones",levels:{
+easy:[
+["Family members","quiz",[['👩','mum','Who is it?'],['👨','dad','Who is it?'],['👦','brother','Who is it?'],['👧','sister','Who is it?']]],
+["More family members","quiz",[['👵','grandma','Who is it?'],['👴','grandpa','Who is it?'],['👩','aunt','Who is it?'],['👨','uncle','Who is it?']]]
+],
+normal:[
+["Describe your family","quiz",[['📏','tall','Not short.'],['🤏','short','Not tall.'],['👴','old','Not young.'],['🧒','young','Not old.']]],
+["Family questions","phrase",[{prompt:"Pregunta: ¿Es esta tu hermana?",answer:"Is this your sister?"},{prompt:"Pregunta: ¿Es este tu hermano?",answer:"Is this your brother?"},{prompt:"Responde: Este es mi hermano.",answer:"This is my brother."},{prompt:"Responde: Sí, lo es.",answer:"Yes, it is."}]]
+],
+hard:[
+["Write the family words","spell",[['👩','mum'],['👨','dad'],['👦','brother'],['👧','sister'],['👵','grandma'],['👴','grandpa'],['👩','aunt'],['👨','uncle']]],
+["Write descriptions and feelings","spell",[['📏','tall'],['🤏','short'],['👴','old'],['🧒','young'],['😊','happy'],['😢','sad'],['🤩','excited'],['😟','worried']]]
+]}},
+{g:5,n:"Birthdays & Unit Review",e:"🎂",d:"Cumpleaños, juegos, historias y repaso",levels:{
+easy:[
+["Birthday words","quiz",[['🎂','birthday cake','At a birthday party…'],['💌','birthday cards','What can you receive?'],['🎁','presents','What do you get?']]],
+["Birthday games","quiz",[['🎵','musical statues','A party game.'],['🎁','pass the parcel','A party game with a parcel.'],['🎂','birthday cake','Birthday food.']]]
+],
+normal:[
+["Write birthday vocabulary","spell",[['🎂','birthday cake'],['💌','birthday cards'],['🎁','presents'],['🎵','musical statues'],['🎁','pass the parcel']]],
+["Mixed Units 1–2","quiz",[['🧽','rubber','Classroom object.'],['🗑️','bin','Classroom furniture.'],['👵','grandma','Family member.'],['😢','sad','Feeling.'],['🎂','birthday cake','Birthday word.']]]
+],
+hard:[
+["Spell the birthday words","spell",[['🎂','birthday cake'],['💌','birthday cards'],['🎁','presents'],['🎵','musical statues'],['🎁','pass the parcel']]],
+["Final exam challenge","spell",[['📏','ruler'],['🗑️','bin'],['👵','grandma'],['👨','uncle'],['🤩','excited'],['🎂','birthday cake']]]
+]}}
 ];
 const ids={easy:"e",normal:"m",hard:"h"};
 sets.forEach(w=>Object.keys(w.levels).forEach(level=>w.levels[level].forEach((mission,i)=>{
