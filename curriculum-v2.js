@@ -34,19 +34,21 @@ loadMission(true);
 function drawCats(){
 const el=$("levelMap");if(!el)return;
 el.innerHTML=cats.map(c=>{
-const list=curated[c.id].map(id=>missions.find(m=>m.id===id)).filter(Boolean);
+const path=window.noaDifficultyPaths?.find(x=>x.group===c.id)?.levels?.[difficulty];
+const ids=path||curated[c.id];
+const list=ids.map(id=>missions.find(m=>m.id===id)).filter(Boolean);
 const done=list.filter(m=>completedMissions.includes(m.id)).length;
-return '<button class="levelcard '+(done===list.length?'done':'')+'" style="text-align:left;cursor:pointer" onclick="startCategory('+c.id+')"><span style="font-size:22px">'+c.e+'</span> <b>'+c.n+'</b><small>'+c.d+'</small><small>'+done+'/'+list.length+' misiones completadas</small></button>';
+return '<button class="levelcard '+(done===list.length?'done':'')+'" style="text-align:left;cursor:pointer" onclick="startCategory('+c.id+')"><span style="font-size:22px">'+c.e+'</span> <b>'+c.n+'</b><small>'+c.d+'</small><small>'+(difficulty==='easy'?'🌱 Fácil':difficulty==='normal'?'⭐ Medio':'🏆 Experto')+' · '+done+'/'+list.length+' misiones</small></button>';
 }).join("");
 }
 window.updateLevelMap=drawCats;
 window.setDifficulty=function(level){
-difficulty=level;localStorage.setItem("noaDifficulty",level);updateDifficultyUI();
+difficulty=level;localStorage.setItem("noaDifficulty",level);updateDifficultyUI();drawCats();
 const note=$("difficultyNote");
 if(note)note.textContent=level==="easy"?"Fácil: reconocer y elegir":level==="normal"?"Medio: completar y relacionar":"Experta: recordar y escribir sin pistas";
 };
 window.startCategory=function(group){
-activeGroup=group;activeList=curated[group].map(id=>missions.findIndex(m=>m.id===id)).filter(i=>i>=0);activePos=0;
+activeGroup=group;const path=window.noaDifficultyPaths?.find(x=>x.group===group)?.levels?.[difficulty];const ids=path||curated[group];activeList=ids.map(id=>missions.findIndex(m=>m.id===id)).filter(i=>i>=0);activePos=0;
 if(!activeList.length)return;
 mi=activeList[0];clearSavedGame();$("home").classList.add("hidden");$("report").classList.add("hidden");$("game").classList.remove("hidden");loadMission();
 };
