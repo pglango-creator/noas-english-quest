@@ -38,3 +38,27 @@ jobs:
               import subprocess
               subprocess.run(['node', '--check', path], check=True)
           PY
+
+      - name: Browser smoke test for interactive controls
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8000 >/tmp/noa-http.log 2>&1 &
+          node --input-type=commonjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.goto('http://127.0.0.1:8000/', {waitUntil:'networkidle'});
+            await page.locator('#levelMap .levelcard').first().waitFor({timeout:10000});
+            await page.locator('#levelMap .levelcard').first().click();
+            await page.locator('#game').waitFor({state:'visible', timeout:5000});
+            await page.locator('#stage button').first().waitFor({timeout:5000});
+            await page.locator('#stage button').first().click();
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            console.log('PASS: category and mission buttons respond');
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
