@@ -223,6 +223,7 @@ function showFinal(){clearSavedGame();$('game').classList.add('hidden');$('repor
 function resetProgress(){if(confirm('¿Seguro que quieres borrar el progreso guardado?')){localStorage.removeItem('noaStars');localStorage.removeItem('noaMastered');localStorage.removeItem('noaWeak');location.reload()}}
 </script>
 <script src="./exam-extra.js"></script>
+<script src="./world-levels.js"></script>
 <script src="./curriculum-v2.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
