@@ -12,8 +12,26 @@ const curated={
 3:["m30","m313","m312","exam-u1-phrases"],
 4:["m42","m43","m418","m419","m420"],
 5:["exam-u1-story","exam-u1-r-sound","exam-u2-birthday","m57","m511","exam-final-mixed"]};
-let activeGroup=null,activeList=[],activePos=0,phraseBuild=[];
-function drawCats(){
+let activeGroup=null,activeList=[],activePos=0,phraseBuild=[],missingPosition=0,missingWord="";
+
+window.saveGameState=function(){
+const state={mi,q,answers,selected,pairsFound,memDeck,memOpen,memFound,wordSelected,wordFound,sentenceChosen,wordGridData,difficulty,activeGroup,activeList,activePos};
+localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+const b=$("resumeBtn");if(b)b.classList.remove("hidden");
+};
+window.resumeGame=function(){
+try{
+const raw=localStorage.getItem(SAVE_KEY);if(!raw){start();return;}
+const state=JSON.parse(raw);
+if(!restoreGameState()){start();return;}
+activeGroup=Number.isInteger(state.activeGroup)?state.activeGroup:null;
+activeList=Array.isArray(state.activeList)?state.activeList:[];
+activePos=Number(state.activePos)||0;
+$("home").classList.add("hidden");$("report").classList.add("hidden");$("game").classList.remove("hidden");
+loadMission(true);
+}catch(e){start();}
+};
+\nfunction drawCats(){
 const el=$("levelMap");if(!el)return;
 el.innerHTML=cats.map(c=>{
 const list=curated[c.id].map(id=>missions.find(m=>m.id===id)).filter(Boolean);
@@ -66,7 +84,7 @@ window.curriculumText=function(){
 const x=$("curriculumAnswer");if(!x||!x.value.trim()){alert("Escribe tu respuesta primero.");return;}
 advance(x.value.trim(),data(missions[mi],missions[mi].items[q]).answer);
 };
-window.curriculumLetter=function(v){advance(v,data(missions[mi],missions[mi].items[q]).answer);};
+window.curriculumLetter=function(v){const answer=String(data(missions[mi],missions[mi].items[q]).answer);const built=answer.slice(0,missingPosition)+v+answer.slice(missingPosition+1);advance(built,answer);};
 window.curriculumBuild=function(w){phraseBuild.push(w);const x=$("phraseBuilt");if(x)x.textContent=phraseBuild.join(" ");};
 window.curriculumCheckBuild=function(){
 const correct=data(missions[mi],missions[mi].items[q]).answer;
@@ -93,7 +111,7 @@ html+='<p class="sub">Escribe la frase completa de memoria.</p><input id="curric
 if(difficulty==="easy"){
 html+='<p class="sub">Reconoce la palabra correcta.</p><div class="choices">'+options(it.answer,pool,3).map(o=>'<button class="choice" onclick="curriculumChoice('+JSON.stringify(o)+')">'+o+'</button>').join("")+'</div>';
 }else if(difficulty==="normal"){
-const word=String(it.answer),pos=Math.max(0,Math.floor(word.length/2)),masked=word.slice(0,pos)+"_"+word.slice(pos+1);
+const word=String(it.answer),pos=Math.max(0,Math.floor(word.length/2)),masked=word.slice(0,pos)+"_"+word.slice(pos+1);missingPosition=pos;missingWord=word;
 const letters=[...new Set([word[pos],"a","e","i","o","u","r","s","t"])].sort(()=>Math.random()-.5).slice(0,4);
 html+='<p class="sub">Completa la letra que falta.</p><div class="result" style="text-align:center;font-size:30px;font-weight:900;letter-spacing:5px">'+masked.toUpperCase()+'</div><div class="choices">'+letters.map(x=>'<button class="choice" onclick="curriculumLetter('+JSON.stringify(x)+')">'+x.toUpperCase()+'</button>').join("")+'</div>';
 }else{
