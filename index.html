@@ -59,9 +59,9 @@ footer{text-align:center;color:#817697;font-size:12px;padding:20px}
 <p>Ayuda a Foxy a recuperar las palabras mágicas. Haz los juegos a tu ritmo. Las respuestas se corrigen al final de cada misión.</p>
 <div class="grid">
 <div class="tile">🏫<br>Magic Classroom</div><div class="tile">🎨<br>Colour Castle</div><div class="tile">👨‍👩‍👧‍👦<br>Family Kingdom</div><div class="tile">🦒<br>Word Jungle</div>
-</div><br><button class="btn green" style="width:100%" onclick="start()">🚀 ¡EMPEZAR!</button>
+</div><br><button class="btn green" style="width:100%" onclick="document.getElementById(&quot;levelMap&quot;).scrollIntoView({behavior:&quot;smooth&quot;})">🌈 ELEGIR CATEGORÍA</button>
  <button id="resumeBtn" class="btn pink hidden" style="width:100%;margin-top:10px" onclick="resumeGame()">▶️ CONTINUAR DONDE LO DEJÉ</button>
-<div class="level-note">🗺️ MAPA DE AVENTURA · Mira tus mundos y avances</div><div id="levelMap" class="levelmap"></div><div class="level-note">🎯 Elige el reto: puedes cambiarlo cuando quieras.</div>
+<div class="level-note">🗺️ ELIGE TU CATEGORÍA · Cada mundo tiene sus propias misiones</div><div id="levelMap" class="levelmap"></div><div class="level-note">🎯 Elige el reto: puedes cambiarlo cuando quieras.</div>
 <div class="difficulty" aria-label="Nivel de dificultad">
 <button id="diff-easy" onclick="setDifficulty('easy')">🌱 Fácil</button>
 <button id="diff-normal" onclick="setDifficulty('normal')">⭐ Medio</button>
