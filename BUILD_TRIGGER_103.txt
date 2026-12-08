@@ -1,0 +1,1 @@
+Trigger Android APK build for version 1.0.3. Java and Kotlin JVM targets aligned to 17.
