@@ -27,7 +27,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -35,11 +35,11 @@ jobs:
           packages: platform-tools
 
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Prepare Capacitor project
+      - name: Prepare Capacitor 6 project (Android 5.1+ compatibility)
         run: |
-          rm -rf www
+          rm -rf www android node_modules package.json package-lock.json
           mkdir -p www
           rsync -a ./ www/ \
             --exclude '.git' \
@@ -48,40 +48,37 @@ jobs:
             --exclude 'node_modules' \
             --exclude 'www'
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/text-to-speech@8.0.2 esbuild
+          npm install --save-exact @capacitor/core@6.2.1 @capacitor/cli@6.2.1 @capacitor/android@6.2.1 @capacitor-community/text-to-speech@4.0.2 esbuild
           npx cap init "Noa's English Quest" "com.patry.noasenglishquest" --web-dir www
           npx cap add android
-          cat >> android/app/build.gradle <<'GRADLE'
-
-          // Align Kotlin artifacts and remove obsolete split stdlib modules.
-          dependencies {
-              implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
-          }
-
-          configurations.configureEach {
-              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
-              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
-          }
-          GRADLE
           npx esbuild tts-bridge.js --bundle --format=iife --outfile=www/tts-bridge.bundle.js
           npx cap sync android
+          echo "Checking minSdkVersion and plugin registration"
+          grep -R "minSdkVersion" -n android/variables.gradle android/app/build.gradle || true
+          test -s android/app/src/main/assets/public/index.html
+          test -s android/app/src/main/assets/public/tts-bridge.bundle.js
 
       - name: Verify packaged web assets
         run: |
-          test -s android/app/src/main/assets/public/index.html
-          echo "Packaged files:"
           find android/app/src/main/assets/public -type f | sort
 
-      - name: Build debug APK
+      - name: Build universal debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Verify APK metadata
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          ls -lh "$APK"
+          $ANDROID_HOME/build-tools/34.0.0/aapt dump badging "$APK" | head -n 8
+
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Noas-English-Quest-debug-APK
+          name: Noas-English-Quest-Android-5-compatible
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
