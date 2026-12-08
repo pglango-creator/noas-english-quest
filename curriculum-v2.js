@@ -64,7 +64,7 @@ drawCats();return;
 mi=activeList[activePos];loadMission();
 };
 function data(m,it){
-if(m.kind==="phrase")return {emoji:"📝",answer:it.answer,prompt:it.prompt};
+if(m.kind==="phrase"||m.kind==="sentence")return {emoji:"📝",answer:it.answer,prompt:it.prompt||"Construye la frase en inglés"};
 if(Array.isArray(it))return {emoji:it[0]||"⭐",answer:it[1],prompt:it[2]||"Elige la respuesta correcta"};
 return {emoji:"⭐",answer:it.answer||"",prompt:it.prompt||it.question||"Escribe la respuesta"};
 }
@@ -92,12 +92,12 @@ const given=phraseBuild.join(" ");phraseBuild=[];advance(given,correct);
 };
 window.render=function(){
 const m=missions[mi],stage=$("stage");
-if(!m.items||!["quiz","colour","final","spell","phrase"].includes(m.kind)){originalRender();return;}
+if(!m.items||!["quiz","colour","final","spell","phrase","sentence","odd"].includes(m.kind)){originalRender();return;}
 progress();saveGameState();
 const it=data(m,m.items[q]),pool=answersPool(m);
 const badge=difficulty==="easy"?"FÁCIL · Reconoce":difficulty==="normal"?"MEDIO · Completa":"EXPERTA · Recuerda sin pistas";
 let html='<div class="gamebadge">'+badge+'</div><div class="bigemoji">'+it.emoji+'</div><div class="prompt">'+it.prompt+'</div>';
-if(m.kind==="phrase"){
+if(m.kind==="phrase"||m.kind==="sentence"){
 if(difficulty==="easy"){
 phraseBuild=[];
 const words=it.answer.replace(/[.!?]/g,"").split(/\s+/).sort(()=>Math.random()-.5);
