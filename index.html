@@ -94,14 +94,16 @@ footer{text-align:center;color:#817697;font-size:12px;padding:20px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let stars=Number(localStorage.getItem('noaStars')||0), mastered=JSON.parse(localStorage.getItem('noaMastered')||'[]'), weak=JSON.parse(localStorage.getItem('noaWeak')||'[]');
+function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){console.warn('Dato guardado inválido:',key,e);return[]}}
+function readStoredNumber(key){try{const value=Number(localStorage.getItem(key)||0);return Number.isFinite(value)?value:0}catch(e){return 0}}
+let stars=readStoredNumber('noaStars'), mastered=readStoredArray('noaMastered'), weak=readStoredArray('noaWeak');
 let difficulty=localStorage.getItem('noaDifficulty')||'easy';
 function setDifficulty(level){difficulty=level;localStorage.setItem('noaDifficulty',level);updateDifficultyUI()}
 function updateDifficultyUI(){['easy','normal','hard'].forEach(x=>{let b=$('diff-'+x);if(b)b.classList.toggle('active',difficulty===x)})}
 function updateStats(){$('stars').textContent=stars;$('mastered').textContent=mastered.length}
 updateStats();updateDifficultyUI();
 if(localStorage.getItem('noaQuestCurrentGame')) $('resumeBtn')?.classList.remove('hidden');
-let completedMissions=JSON.parse(localStorage.getItem('noaCompletedMissions')||'[]');
+let completedMissions=readStoredArray('noaCompletedMissions');
 const missions=[
 {id:'hello1',group:0,title:'Hello, Noa! · Greetings and introductions',world:'👋 WORLD 1 · HELLO & ME',kind:'quiz',items:[['👋','hello','Say hello!'],['😊','My name is Noa','Complete: My name is Noa.'],['🙂','I am fine','How are you? I am fine.'],['👋','goodbye','Say goodbye!'],['👋','hi','Another way to say hello']]},
 {id:'hello2',group:0,title:'Introduce yourself · Write it!',world:'👋 WORLD 1 · HELLO & ME',kind:'phrase',items:[{prompt:'Write: Me llamo Noa.',answer:'My name is Noa.'},{prompt:'Write: Hola.',answer:'Hello.'},{prompt:'Write: ¿Cómo estás?',answer:'How are you?'},{prompt:'Write: Estoy bien.',answer:'I am fine.'},{prompt:'Write: Adiós.',answer:'Goodbye.'}]},
@@ -195,7 +197,22 @@ function progress(){let m=missions[mi],total=m.items?.length||m.pairs?.length||6
 function optionsFor(correct,all){let count=difficulty==='easy'?2:(difficulty==='normal'?4:6);let pool=[...new Set(all)].filter(x=>x!==correct).sort(()=>Math.random()-.5).slice(0,count-1);return [correct,...pool].sort(()=>Math.random()-.5)}
 function partyChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;[659.25,783.99,987.77,1318.51].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now+i*.105);gain.gain.exponentialRampToValueAtTime(.11,now+i*.105+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.105+.28);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.105);osc.stop(now+i*.105+.3)});setTimeout(()=>ctx.close(),1100)}catch(e){}}
 function celebrate(){let layer=document.getElementById('fxLayer');if(!layer){layer=document.createElement('div');layer.id='fxLayer';layer.className='fx-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}layer.innerHTML='';const bits=['⭐','✨','🎉','💜','🌈','🦊','💖','🎊','🌟','🦄','🎈','💫'];for(let i=0;i<42;i++){let p=document.createElement('span');p.className='fx-piece';p.textContent=bits[Math.floor(Math.random()*bits.length)];p.style.left=(Math.random()*100)+'%';p.style.setProperty('--drift',(Math.random()*180-90)+'px');p.style.setProperty('--spin',(Math.random()*900-450)+'deg');p.style.animationDelay=(Math.random()*.65)+'s';layer.appendChild(p)}const balloons=['🎈','🎈','🎈','💜','💖'];balloons.forEach((v,i)=>{let p=document.createElement('span');p.className='fx-balloon';p.textContent=v;p.style.left=(8+i*20+Math.random()*7)+'%';p.style.animationDelay=(Math.random()*.55)+'s';layer.appendChild(p)});['🎉','🌟','💖','✨','🎊','⭐'].forEach((v,i)=>{let p=document.createElement('span');p.className='fx-burst';p.textContent=v;p.style.left=(12+i*15)+'%';p.style.top=(35+Math.random()*32)+'%';p.style.animationDelay=(Math.random()*.2)+'s';layer.appendChild(p)});let rainbow=document.createElement('div');rainbow.className='fx-rainbow';rainbow.textContent='🌈';layer.appendChild(rainbow);let banner=document.createElement('div');banner.className='fx-banner';banner.textContent=['¡BRAVÍSIMA, NOA! 🎉','¡LO HAS CONSEGUIDO! ⭐','¡ERES UNA CAMPEONA! 💖'][Math.floor(Math.random()*3)];layer.appendChild(banner);partyChime();setTimeout(()=>{if(layer&&layer.parentNode)layer.innerHTML=''},4700)}
-function speak(word){if(!('speechSynthesis'in window)){alert('Este navegador no tiene lectura de voz.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(word);u.lang='en-GB';u.rate=.78;speechSynthesis.speak(u)}
+let noaSpeechUtterance=null;
+function speak(word){
+ const phrase=String(word||'').trim();if(!phrase)return;
+ if(!window.speechSynthesis||typeof window.SpeechSynthesisUtterance==='undefined'){alert('Android no tiene disponible la lectura de voz.');return}
+ try{
+  const synth=window.speechSynthesis;synth.cancel();
+  noaSpeechUtterance=new SpeechSynthesisUtterance(phrase);
+  noaSpeechUtterance.lang='en-GB';noaSpeechUtterance.rate=.78;noaSpeechUtterance.pitch=1;
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+  if(voice)noaSpeechUtterance.voice=voice;
+  noaSpeechUtterance.onerror=e=>console.error('Error de pronunciación:',e.error);
+  synth.speak(noaSpeechUtterance);
+  if(synth.paused)synth.resume();
+ }catch(e){console.error('No se pudo iniciar la voz:',e);alert('No se ha podido iniciar la voz. Comprueba el motor de texto a voz de Android.')}
+}
 function render(){let m=missions[mi],s=$('stage');progress();saveGameState();
 if(m.kind==='quiz'||m.kind==='colour'||m.kind==='final'){let it=m.items[q];let opts=optionsFor(it[1],m.kind==='colour'?['red','blue','yellow','green','orange','purple']:m.items.map(x=>x[1]));
 s.innerHTML=`<div class="bigemoji">${it[0]}</div><div class="prompt">${it[2]||'Elige la palabra correcta'}</div><div class="choices">${opts.map(o=>`<button class="choice" onclick="answerChoice('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div><p class="sub">Reto ${q+1} de ${m.items.length}. La corrección aparecerá al final.</p><div class="btnrow"><button class="btn alt" onclick="speak('${it[1]}')">🔊 Escuchar pronunciación</button></div>`}
@@ -237,6 +254,13 @@ function checkRemedial(){let item=remedialItems[remedialIndex],v=document.getEle
 function nextMission(){mi++;if(mi>=missions.length){showFinal();return}loadMission()}
 function showFinal(){clearSavedGame();$('game').classList.add('hidden');$('report').classList.remove('hidden');$('report').innerHTML=`<div class="confetti">🌈🏆🎉</div><div class="title">¡Has recorrido todos los mundos!</div><p>Estrellas conseguidas: <b>${stars}</b></p><p>Palabras marcadas como dominadas: <b>${mastered.length}</b></p><p>Palabras que necesitan repaso: <b>${weak.length?weak.join(', '):'Ninguna registrada'}</b></p><button class="btn" onclick="start()">Volver a jugar</button> <button class="btn alt" onclick="resetProgress()">Reiniciar progreso</button>`}
 function resetProgress(){if(confirm('¿Seguro que quieres borrar el progreso guardado?')){localStorage.removeItem('noaStars');localStorage.removeItem('noaMastered');localStorage.removeItem('noaWeak');location.reload()}}
+
+/* Compatibilidad explícita con los botones HTML en Chrome/Android */
+Object.assign(window,{
+ setDifficulty,start,resumeGame,returnHome,saveSpell,saveSentence,answerMissing,answerOdd,answerChoice,
+ addSentence,pickPair,finishMatch,toggleLetter,tryWord,checkWordSearch,flipMem,finishMemory,
+ nextMission,resetProgress,startRemediation,checkRemedial,speak
+});
 </script>
 <script src="./exam-extra.js"></script>
 <script src="./world-levels.js"></script>
