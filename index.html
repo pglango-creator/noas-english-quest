@@ -220,6 +220,7 @@ function nextMission(){mi++;if(mi>=missions.length){showFinal();return}loadMissi
 function showFinal(){clearSavedGame();$('game').classList.add('hidden');$('report').classList.remove('hidden');$('report').innerHTML=`<div class="confetti">🌈🏆🎉</div><div class="title">¡Has recorrido todos los mundos!</div><p>Estrellas conseguidas: <b>${stars}</b></p><p>Palabras marcadas como dominadas: <b>${mastered.length}</b></p><p>Palabras que necesitan repaso: <b>${weak.length?weak.join(', '):'Ninguna registrada'}</b></p><button class="btn" onclick="start()">Volver a jugar</button> <button class="btn alt" onclick="resetProgress()">Reiniciar progreso</button>`}
 function resetProgress(){if(confirm('¿Seguro que quieres borrar el progreso guardado?')){localStorage.removeItem('noaStars');localStorage.removeItem('noaMastered');localStorage.removeItem('noaWeak');location.reload()}}
 </script>
+<script src="./exam-extra.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
