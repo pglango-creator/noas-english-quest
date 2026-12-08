@@ -114,7 +114,7 @@ if(difficulty==="easy"){
 html+='<p class="sub">Reconoce la palabra correcta.</p><div class="choices">'+options(it.answer,pool,3).map(o=>'<button class="choice" onclick="curriculumChoice('+JSON.stringify(o)+')">'+o+'</button>').join("")+'</div>';
 }else if(difficulty==="normal"){
 const word=String(it.answer),pos=Math.max(0,Math.floor(word.length/2)),masked=word.slice(0,pos)+"_"+word.slice(pos+1);missingPosition=pos;missingWord=word;
-const letters=[...new Set([word[pos],"a","e","i","o","u","r","s","t"])].sort(()=>Math.random()-.5).slice(0,4);
+const letters=[word[pos],...([...new Set(["a","e","i","o","u","r","s","t"].filter(x=>x!==word[pos]))].sort(()=>Math.random()-.5).slice(0,3))].sort(()=>Math.random()-.5);
 html+='<p class="sub">Completa la letra que falta.</p><div class="result" style="text-align:center;font-size:30px;font-weight:900;letter-spacing:5px">'+masked.toUpperCase()+'</div><div class="choices">'+letters.map(x=>'<button class="choice" onclick="curriculumLetter('+JSON.stringify(x)+')">'+x.toUpperCase()+'</button>').join("")+'</div>';
 }else{
 html+='<p class="sub">Escribe la palabra entera sin ver el modelo.</p><input id="curriculumAnswer" type="text" autocomplete="off" placeholder="Write the word..."><button class="btn green" style="width:100%;margin-top:12px" onclick="curriculumText()">Comprobar</button>';
