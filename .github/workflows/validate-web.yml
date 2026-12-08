@@ -50,7 +50,7 @@ jobs:
             const browser = await chromium.launch({headless:true});
             const page = await browser.newPage();
             const errors = [];
-            page.on('pageerror', e => errors.push(e.message));
+            page.on('pageerror', e => errors.push(e.stack || e.message));
             await page.goto('http://127.0.0.1:8000/', {waitUntil:'networkidle'});
             await page.locator('#levelMap .levelcard').first().waitFor({timeout:10000});
             await page.locator('#levelMap .levelcard').first().click();
