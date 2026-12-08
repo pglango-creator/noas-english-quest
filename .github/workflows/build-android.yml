@@ -5,11 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-android.yml'
-      - 'index.html'
-      - '*.js'
-      - '*.json'
-      - '*.webmanifest'
-      - '*.png'
+      - '**'
   workflow_dispatch:
 
 permissions:
@@ -43,21 +39,37 @@ jobs:
 
       - name: Prepare Capacitor project
         run: |
+          rm -rf www
           mkdir -p www
-          cp index.html *.js *.json *.webmanifest *.png www/ 2>/dev/null || true
+          rsync -a ./ www/ \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'android' \
+            --exclude 'node_modules' \
+            --exclude 'www'
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Noa's English Quest" "com.patry.noasenglishquest" --web-dir www
           npx cap add android
           cat >> android/app/build.gradle <<'GRADLE'
 
-          // Remove legacy split Kotlin stdlib artifacts; their classes are already in kotlin-stdlib.
+          // Align Kotlin artifacts and remove obsolete split stdlib modules.
+          dependencies {
+              implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
+          }
+
           configurations.configureEach {
               exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
               exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
           }
           GRADLE
           npx cap sync android
+
+      - name: Verify packaged web assets
+        run: |
+          test -s android/app/src/main/assets/public/index.html
+          echo "Packaged files:"
+          find android/app/src/main/assets/public -type f | sort
 
       - name: Build debug APK
         working-directory: android
