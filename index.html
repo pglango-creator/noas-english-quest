@@ -70,6 +70,7 @@ footer{text-align:center;color:#817697;font-size:12px;padding:20px}
 <p class="sub">Consejo para mamá: el progreso y los errores se guardan en este navegador de la tablet.</p>
 </section>
 <section id="game" class="card hidden">
+<div class="btnrow" style="margin-bottom:12px"><button class="btn alt" onclick="returnHome()">← Volver al mapa</button></div>
 <div class="world" id="world"></div><div class="title" id="gameTitle"></div><div class="progress"><div id="bar"></div></div>
 <div id="stage"></div>
 </section>
@@ -146,7 +147,7 @@ const missions=[
 let mi=0,answers=[],q=0,selected=[],pairsFound=[],memDeck=[],memOpen=[],memFound=[],wordSelected=[],wordFound=[],sentenceChosen=[];
 const SAVE_KEY='noaQuestCurrentGame';
 function saveGameState(){
-  const state={mi,q,answers,selected,pairsFound,memDeck,memOpen,memFound,wordSelected,wordFound,sentenceChosen,difficulty};
+  const state={mi,q,answers,selected,pairsFound,memDeck,memOpen,memFound,wordSelected,wordFound,sentenceChosen,wordGridData,difficulty};
   localStorage.setItem(SAVE_KEY,JSON.stringify(state));
   const b=$('resumeBtn'); if(b) b.classList.remove('hidden');
 }
@@ -159,7 +160,7 @@ function restoreGameState(){
     mi=s.mi; q=Number(s.q)||0; answers=s.answers||[]; selected=s.selected||[]; difficulty=s.difficulty||difficulty;updateDifficultyUI();
     pairsFound=s.pairsFound||[]; memDeck=s.memDeck||[]; memOpen=[];
     memFound=s.memFound||[]; wordSelected=[]; wordFound=s.wordFound||[];
-    sentenceChosen=s.sentenceChosen||[];
+    sentenceChosen=s.sentenceChosen||[]; wordGridData=s.wordGridData||null;
     return true;
   }catch(e){return false}
 }
@@ -173,6 +174,7 @@ function clearSavedGame(){localStorage.removeItem(SAVE_KEY);const b=$('resumeBtn
 function updateLevelMap(){const names=[['👋','Hello & Me'],['🔢','Numbers'],['🎨','Colours'],['🏫','Classroom'],['👨‍👩‍👧‍👦','Family'],['📝','Writing & Exam']];let done=completedMissions.length;if($('levelNumber'))$('levelNumber').textContent='Nivel '+Math.min(6,Math.floor(done/3)+1)+' / 6';if($('levelMap'))$('levelMap').innerHTML=names.map((n,i)=>{let ms=missions.filter(m=>m.group===i);let ok=ms.length>0&&ms.every(m=>completedMissions.includes(m.id));let count=ms.filter(m=>completedMissions.includes(m.id)).length;return `<div class="levelcard ${ok?'done':''} ${!ok&&count===0?'current':''}">${n[0]} ${n[1]}<small>${ok?'✅ Superado':count+' / '+ms.length+' misiones completadas'}</small></div>`}).join('')}
 updateLevelMap();
 function start(){ clearSavedGame(); $('home').classList.add('hidden');$('report').classList.add('hidden');$('game').classList.remove('hidden');mi=0;loadMission();}
+function returnHome(){saveGameState();$('game').classList.add('hidden');$('report').classList.add('hidden');$('home').classList.remove('hidden');updateLevelMap();}
 function loadMission(keepProgress=false){let m=missions[mi];if(!keepProgress){wordGridData=null;q=0;answers=[];selected=[];pairsFound=[];memOpen=[];memFound=[];wordSelected=[];wordFound=[];sentenceChosen=[];}$('world').textContent=(m.group!==undefined?'WORLD '+(m.group+1)+' · ':'')+m.world;$('gameTitle').textContent=m.title;$('bar').style.width='0%';render();}
 function progress(){let m=missions[mi],total=m.items?.length||m.pairs?.length||6;$('bar').style.width=((q+1)/total*100)+'%'}
 function optionsFor(correct,all){let count=difficulty==='easy'?2:(difficulty==='normal'?4:6);let pool=[...new Set(all)].filter(x=>x!==correct).sort(()=>Math.random()-.5).slice(0,count-1);return [correct,...pool].sort(()=>Math.random()-.5)}
@@ -198,7 +200,7 @@ function answerOdd(v,correct){answers.push({given:v,correct});if(v===correct)cel
 function answerChoice(v){let correct=missions[mi].items[q][1];if(normAnswer(v)!==normAnswer(correct)){$('stage').innerHTML=`<div class="result feedback-pop"><div class="bigemoji">💜</div><div class="prompt">¡Casi! Vamos a aprenderlo.</div><p>Escucha la palabra y vuelve a elegir. No avanzaremos hasta que la sepas.</p><button class="btn yellow" style="width:100%" onclick="speak('${String(correct).replace(/'/g,"\\\\'")}')">🔊 Escuchar la respuesta</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="render()">↩️ Volver a intentarlo</button></div>`;return}answers.push({given:v,correct});celebrate();q++;if(q>=missions[mi].items.length)showCorrections();else render()}
 function normAnswer(v){return String(v||'').toLowerCase().trim().replace(/[’']/g,"'").replace(/[.!?]/g,'').replace(/\\s+/g,' ')}
 function saveSpell(){let v=$('entry').value.trim();if(!v){alert('Escribe una respuesta primero.');return}let correct=missions[mi].items[q].answer||missions[mi].items[q][1];if(normAnswer(v)!==normAnswer(correct)){$('stage').innerHTML=`<div class="result feedback-pop"><div class="bigemoji">✍️</div><div class="prompt">Vamos a reforzar esta palabra.</div><p>Escucha cómo suena y vuelve a escribirla de memoria.</p><button class="btn yellow" style="width:100%" onclick="speak('${String(correct).replace(/'/g,"\\\\'")}')">🔊 Escuchar pronunciación</button><input id="entry" type="text" autocomplete="off" placeholder="Inténtalo otra vez..." style="margin-top:12px"><button class="btn green" style="width:100%;margin-top:10px" onclick="saveSpell()">Comprobar de nuevo</button></div>`;return}answers.push({given:v,correct});celebrate();q++;if(q>=missions[mi].items.length)showCorrections();else render()}
-function saveSentence(){let v=sentenceChosen.join(' ').trim();answers.push({given:v,correct:missions[mi].items[q].answer.replace('.','')});sentenceChosen=[];q++;if(q>=missions[mi].items.length)showCorrections();else render()}
+function saveSentence(){let v=sentenceChosen.join(' ').trim();if(!v){alert('Toca las palabras para formar la frase.');return}let correct=missions[mi].items[q].answer.replace(/[.!?]$/,'');answers.push({given:v,correct});sentenceChosen=[];q++;if(q>=missions[mi].items.length)showCorrections();else render()}
 function addSentence(w){sentenceChosen.push(w);$('built').textContent=sentenceChosen.join(' ')}
 let pairPick={l:null,r:null};
 function pickPair(side,i){if(pairsFound.includes(i))return;pairPick[side]=i;if(pairPick.l!==null&&pairPick.r!==null){if(pairPick.l===pairPick.r){pairsFound.push(i);celebrate()}pairPick={l:null,r:null};render()}}
